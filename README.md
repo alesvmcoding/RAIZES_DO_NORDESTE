@@ -1,6 +1,6 @@
 # API Raízes do Nordeste
 
-API acadêmica para demonstrar pedidos multicanal, estoque por unidade e pagamento simulado.
+API acadêmica para demonstrar pedidos multicanal, estoque por unidade, pagamentos simulados e permissões por perfil.
 
 ## Requisitos
 
@@ -18,11 +18,22 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edite `.env` e defina um `JWT_SECRET_KEY` aleatório. Para gerar uma chave local:
+Abra `.env` e preencha `JWT_SECRET_KEY` com uma chave aleatória de pelo menos 32 caracteres. Gere uma com:
 
 ```powershell
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
+
+Defina também senhas próprias, com pelo menos 12 caracteres, para as quatro variáveis `SEED_*_PASSWORD`. Elas são usadas somente para criar as contas locais de demonstração. Não reutilize senhas pessoais.
+
+| Variável | Conta criada | Perfil |
+|---|---|---|
+| `SEED_ADMIN_PASSWORD` | `admin@raizes.local` | ADMIN |
+| `SEED_CLIENT_PASSWORD` | `cliente@raizes.local` | CLIENTE |
+| `SEED_KITCHEN_PASSWORD` | `cozinha@raizes.local` | COZINHA |
+| `SEED_ATTENDANT_PASSWORD` | `atendente@raizes.local` | ATENDENTE |
+
+Sem uma senha configurada, a respectiva conta seed não é criada. O restante da API continua disponível e usuários registrados por `/auth/register` recebem perfil `CLIENTE`.
 
 ## Banco e execução
 
@@ -31,19 +42,17 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-A documentação interativa fica em http://127.0.0.1:8000/docs e o OpenAPI em http://127.0.0.1:8000/openapi.json.
+A documentação interativa fica em <http://127.0.0.1:8000/docs> e o OpenAPI em <http://127.0.0.1:8000/openapi.json>.
 
-## Fluxo principal
+## Executar os cenários pelo Postman
 
-1. Faça login em `POST /auth/token` usando formulário (`username` recebe o e-mail e `password` a senha).
-2. Consulte `GET /units` e `GET /units/1/menu`.
-3. Crie um pedido em `POST /orders`, informando `unit_id`, `canalPedido` e os itens.
-4. Registre o pagamento simulado em `POST /orders/{id}/payment` com `result` igual a `APPROVED` ou `DECLINED`.
-5. Após aprovação, a cozinha pode marcar `PRONTO`; o atendente pode marcar `ENTREGUE`.
+Importe `postman/raizes-backend.postman_collection.json`. Na aba **Variables** da coleção, preencha `seedAdminPassword`, `seedClientPassword`, `seedKitchenPassword` e `seedAttendantPassword` com os mesmos valores definidos no `.env`. Execute as requisições na ordem da coleção; as chamadas de apoio salvam os tokens usados nos testes de pedido, status e auditoria.
 
-O preço é calculado pela API. O estoque é reservado ao criar o pedido e restaurado em caso de pagamento recusado ou cancelamento permitido. A recusa encerra o pedido como `CANCELADO`. O endpoint `/audit` é restrito aos perfis `ADMIN` e `GERENTE`.
+A coleção cobre login, catálogo, criação de pedido, aprovação e recusa de pagamento, permissões dos perfis, filtros, falta de autenticação, validação de `canalPedido`, estoque insuficiente, unidade inexistente, auditoria e revogação de consentimento. O plano de testes está em [`docs/plano-de-testes.md`](docs/plano-de-testes.md).
 
-## Endpoints
+## Fluxo e regras principais
+
+O preço é calculado pela API. O estoque é reservado ao criar o pedido e restaurado quando o pagamento é recusado ou ocorre cancelamento permitido. O pagamento é simulado e não movimenta dinheiro. O endpoint `/audit` é permitido aos perfis `ADMIN` e `GERENTE`.
 
 | Método | Rota | Acesso |
 |---|---|---|
@@ -51,25 +60,16 @@ O preço é calculado pela API. O estoque é reservado ao criar o pedido e resta
 | `POST` | `/auth/token` | Público |
 | `GET` | `/auth/me` | Autenticado |
 | `PATCH` | `/auth/me/loyalty-consent` | Autenticado |
-| `GET` | `/units` | Público |
-| `GET` | `/units/{unit_id}/menu` | Público |
-| `POST` | `/orders` | Cliente ou equipe autorizada |
-| `GET` | `/orders` | Autenticado; cliente vê somente os próprios pedidos |
-| `GET` | `/orders/{order_id}` | Autenticado; cliente vê somente o próprio pedido |
+| `GET` | `/units` e `/units/{unit_id}/menu` | Público |
+| `POST` / `GET` | `/orders` | Autenticado; cliente consulta somente os próprios pedidos |
 | `POST` | `/orders/{order_id}/payment` | Dono do pedido ou equipe autorizada |
 | `PATCH` | `/orders/{order_id}/status` | Conforme perfil e transição |
 | `GET` | `/audit` | Gerente ou administrador |
 
-Erros seguem o formato JSON do FastAPI, por exemplo `{"detail":"Estoque insuficiente para Tapioca de queijo"}`.
+## Segurança e escopo
 
-## Testes reproduzíveis
+O `.env`, o banco local, tokens e `.venv` não devem ser enviados ao repositório. O `.env.example` contém somente nomes de variáveis vazios. As contas seed e os dados de demonstração são destinados apenas ao ambiente local; não use essas configurações em produção.
 
-Importe `postman/raizes-backend.postman_collection.json` no Postman, inicie a API e execute as requisições na ordem da coleção. Ela cobre cenários positivos e negativos de autenticação, validação, estoque, pagamento e mudança de status. Os resultados esperados estão em [docs/plano-de-testes.md](docs/plano-de-testes.md).
+O MVP implementa autenticação, unidades, cardápio, estoque por unidade e o fluxo de pedidos com pagamento simulado. Consentimento de fidelidade pode ser registrado e revogado; cálculo/resgate de pontos, campanhas e relatórios consolidados permanecem como evoluções.
 
-## Escopo acadêmico
-
-O MVP implementa autenticação, unidades, cardápio, estoque por unidade e o fluxo de pedidos com pagamento simulado. A preferência de fidelidade pode ser registrada e revogada; cálculo/resgate de pontos, campanhas e relatórios consolidados permanecem como evoluções. O pagamento, perfis e dados de demonstração são apenas para uso local.
-
-Veja também [privacidade e segurança](docs/privacidade-seguranca.md), [diagramas](docs/diagramas.md) e [requisitos](docs/requisitos.md).
-
-As credenciais seed exibidas pela aplicação são exclusivas do ambiente local de demonstração. Nunca reutilize essas senhas fora do projeto.
+Consulte também [privacidade e segurança](docs/privacidade-seguranca.md), [diagramas](docs/diagramas.md) e [requisitos](docs/requisitos.md).
