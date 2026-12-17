@@ -1,5 +1,13 @@
 # API Raízes do Nordeste
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLModel](https://img.shields.io/badge/SQLModel-009485?style=for-the-badge&logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Alembic](https://img.shields.io/badge/Alembic-Migrations-4B32C3?style=for-the-badge)
+![JWT](https://img.shields.io/badge/JWT-Argon2-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
+
 API acadêmica para demonstrar pedidos multicanal, estoque por unidade, pagamentos simulados e permissões por perfil.
 
 ## Requisitos
@@ -7,9 +15,40 @@ API acadêmica para demonstrar pedidos multicanal, estoque por unidade, pagament
 - Python 3.11 ou superior
 - SQLite (incluído no Python)
 
-## Instalação no Windows
+## Estrutura do repositório
 
-No PowerShell, dentro da pasta do projeto:
+```text
+RAIZES_DO_NORDESTE/
+├── app/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── database.py
+│   ├── main.py
+│   ├── models.py
+│   ├── schemas.py
+│   └── security.py
+├── docs/
+│   ├── diagramas.md
+│   ├── plano-de-testes.md
+│   ├── privacidade-seguranca.md
+│   └── requisitos.md
+├── migrations/
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions/
+│       └── 0001_initial.py
+├── postman/
+│   └── raizes-backend.postman_collection.json
+├── .env.example
+├── alembic.ini
+└── requirements.txt
+```
+
+## Instalação e configuração
+
+Clone o repositório e crie o ambiente virtual na pasta do projeto:
+
+**Windows (PowerShell):**
 
 ```powershell
 python -m venv .venv
@@ -18,9 +57,18 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
+**Linux / macOS (Bash):**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
 Abra `.env` e preencha `JWT_SECRET_KEY` com uma chave aleatória de pelo menos 32 caracteres. Gere uma com:
 
-```powershell
+```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
@@ -37,7 +85,7 @@ Sem uma senha configurada, a respectiva conta seed não é criada. O restante da
 
 ## Banco e execução
 
-```powershell
+```bash
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
