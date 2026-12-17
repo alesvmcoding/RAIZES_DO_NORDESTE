@@ -1,13 +1,5 @@
 # API Raízes do Nordeste
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![SQLModel](https://img.shields.io/badge/SQLModel-009485?style=for-the-badge&logo=python&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Alembic](https://img.shields.io/badge/Alembic-Migrations-4B32C3?style=for-the-badge)
-![JWT](https://img.shields.io/badge/JWT-Argon2-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
-
 API acadêmica para demonstrar pedidos multicanal, estoque por unidade, pagamentos simulados e permissões por perfil.
 
 ## Requisitos
